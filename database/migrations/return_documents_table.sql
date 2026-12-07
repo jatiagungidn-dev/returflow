@@ -4,7 +4,7 @@ CREATE TYPE verified_status AS ENUM (
 
 CREATE TABLE return_documents (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    document_number TEXT NOT NULL UNIQUE,
+    document_number TEXT UNIQUE NOT NULL,
     notes TEXT,
     returned_from TEXT NOT NULL,
     received_at TIMESTAMPTZ NOT NULL,

@@ -1,12 +1,8 @@
 import "dotenv/config";
 import z from "zod";
-import { DatabaseError, Pool } from "pg";
+import { pool } from "./config/db.js";
 import express from "express";
 import { errorHandler } from "./middlewares/errorHandler.js";
-
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
 
 const app = express();
 app.use(express.json());

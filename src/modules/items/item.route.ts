@@ -1,12 +1,23 @@
 import { Router } from "express";
-import { get, getById, post } from "./item.controller.js";
+import {
+  createItem,
+  deleteItemById,
+  getItemById,
+  getItems,
+  updateItemById,
+} from "./item.controller.js";
+import { validateId } from "../../middlewares/validateId.js";
 
 const router = Router();
 
-router.get("/", get);
+router.get("/", getItems);
 
-router.get("/:id", getById);
+router.get("/:id", validateId, getItemById);
 
-router.post("/", post);
+router.post("/", createItem);
+
+router.patch("/:id", validateId, updateItemById);
+
+router.delete("/:id", validateId, deleteItemById);
 
 export default router;

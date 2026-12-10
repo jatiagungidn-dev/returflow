@@ -3,8 +3,10 @@ CREATE TABLE items (
     sku TEXT UNIQUE NOT NULL,
     name TEXT NOT NULL,
     brand TEXT NOT NULL,
+    model TEXT NOT NULL,
+    variant TEXT,
     unit_qty INT NOT NULL DEFAULT 1 CHECK (unit_qty >= 1),
-    initial_stock INT NOT NULL DEFAULT 0 CHECK (initial_stock >= 0),
+    stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

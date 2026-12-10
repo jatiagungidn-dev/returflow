@@ -1,7 +1,7 @@
 export class AppError extends Error {
   readonly status: number;
 
-  constructor(status: number, message: string) {
+  constructor(message: string, status: number) {
     super(message);
     this.status = status;
     Object.setPrototypeOf(this, new.target.prototype);
@@ -10,6 +10,6 @@ export class AppError extends Error {
 
 export class NotFoundError extends AppError {
   constructor(message = "Resource not found") {
-    super(404, message);
+    super(message, 404);
   }
 }

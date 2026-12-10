@@ -1,7 +1,8 @@
 import "dotenv/config";
 import z from "zod";
-import { Pool } from "pg";
+import { DatabaseError, Pool } from "pg";
 import express from "express";
+import { errorHandler } from "./middlewares/errorHandler.js";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -10,7 +11,7 @@ const pool = new Pool({
 const app = express();
 app.use(express.json());
 
-app.get("/items", async (req, res) => {
+app.get("/items", async (_req, res) => {
   const result = await pool.query("SELECT * FROM items");
 
   res.send(result.rows);
@@ -38,43 +39,35 @@ app.get("/items/:id", async (req, res) => {
 });
 
 app.post("/items", async (req, res) => {
-  try {
-    const createItemSchema = z.object({
-      sku: z.string().trim().min(1),
-      name: z.string().trim().min(1),
-      brand: z.string().trim().min(1),
-      unit_qty: z.number().int().positive().default(1),
-      initial_stock: z.number().int().nonnegative().default(0),
-    });
+  const createItemSchema = z.object({
+    sku: z.string().trim().min(1),
+    name: z.string().trim().min(1),
+    brand: z.string().trim().min(1),
+    unit_qty: z.number().int().positive().default(1),
+    initial_stock: z.number().int().nonnegative().default(0),
+  });
 
-    const result = createItemSchema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).send("Invalid item data");
-    }
+  const result = createItemSchema.safeParse(req.body);
+  if (!result.success) {
+    return res.status(400).send("Invalid item data");
+  }
 
-    const { sku, name, brand, unit_qty, initial_stock } = result.data;
+  const { sku, name, brand, unit_qty, initial_stock } = result.data;
 
-    const data = await pool.query(
-      `
+  const data = await pool.query(
+    `
     INSERT INTO items
       (sku, name, brand, unit_qty, initial_stock)
     VALUES ($1, $2, $3, $4, $5)
     RETURNING *
   `,
-      [sku, name, brand, unit_qty, initial_stock],
-    );
+    [sku, name, brand, unit_qty, initial_stock],
+  );
 
-    res.send(data.rows[0]);
-  } catch (err) {
-    console.error("Failed to create item:", err);
-
-    if (err.code === "23505") {
-      return res.status(409).send("SKU already exists");
-    }
-
-    res.status(500).send("Internal server error");
-  }
+  res.send(data.rows[0]);
 });
+
+app.use(errorHandler);
 
 app.listen(3000, () => {
   console.log(`App listening on port 3000`);

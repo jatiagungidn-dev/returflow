@@ -1,4 +1,5 @@
 import { pool } from "../../config/db.js";
+import type { CreateItemInput, UpdateItemInput } from "./item.schema.js";
 
 export const itemRepository = {
   async getAllItems() {
@@ -43,15 +44,7 @@ export const itemRepository = {
     return result.rows[0] ?? null;
   },
 
-  async createItem(
-    sku: string,
-    name: string,
-    brand: string,
-    model: string,
-    variant: string,
-    unit_qty: number,
-    stock: number,
-  ) {
+  async createItem(input: CreateItemInput) {
     const result = await pool.query(
       `
         INSERT INTO items
@@ -69,22 +62,21 @@ export const itemRepository = {
             created_at,
             updated_at
     `,
-      [sku, name, brand, model, variant, unit_qty, stock],
+      [
+        input.sku,
+        input.name,
+        input.brand,
+        input.model,
+        input.variant ?? null,
+        input.unit_qty,
+        input.stock,
+      ],
     );
 
-    return result.rows[0] ?? null;
+    return result.rows[0];
   },
 
-  async updateItemById(
-    itemId: string,
-    sku: string | undefined,
-    name: string | undefined,
-    brand: string | undefined,
-    model: string | undefined,
-    variant: string | undefined,
-    unit_qty: number | undefined,
-    stock: number | undefined,
-  ) {
+  async updateItemById(itemId: string, input: UpdateItemInput) {
     const result = await pool.query(
       `
       UPDATE items
@@ -93,11 +85,11 @@ export const itemRepository = {
         name = COALESCE($2, name),
         brand = COALESCE($3, brand),
         model = COALESCE($4, model),
-        variant = COALESCE($5, variant),
-        unit_qty = COALESCE($6, unit_qty),
-        stock = COALESCE($7, stock),
+        variant = CASE WHEN $5::boolean THEN $6 ELSE variant END,
+        unit_qty = COALESCE($7, unit_qty),
+        stock = COALESCE($8, stock),
         updated_at = NOW()
-      WHERE id = $8
+      WHERE id = $9
       RETURNING
         id,
         sku,
@@ -110,7 +102,17 @@ export const itemRepository = {
         created_at,
         updated_at
     `,
-      [sku, name, brand, model, variant, unit_qty, stock, itemId],
+      [
+        input.sku ?? null,
+        input.name ?? null,
+        input.brand ?? null,
+        input.model ?? null,
+        input.variant !== undefined,
+        input.variant ?? null,
+        input.unit_qty ?? null,
+        input.stock ?? null,
+        itemId,
+      ],
     );
 
     return result.rows[0] ?? null;

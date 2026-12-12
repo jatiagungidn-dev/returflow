@@ -1,9 +1,11 @@
-import "dotenv/config";
+import dotenv from "dotenv";
 import z from "zod";
+
+dotenv.config({ path: process.env.NODE_ENV === "test" ? ".env.test" : ".env" });
 
 const envSchema = z.object({
   DATABASE_URL: z.string().trim().min(1),
-  PORT: z.number().int().default(3000),
+  PORT: z.coerce.number().int().default(3000),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),

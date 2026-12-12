@@ -6,25 +6,24 @@ import {
   getItems,
   updateItemById,
 } from "./item.controller.js";
-import { validateId } from "../../middlewares/validateId.js";
-import { validateBody } from "../../middlewares/validateBody.js";
 import { createItemSchema, updateItemSchema } from "./item.schema.js";
+import { validate } from "../../middlewares/validate.js";
+import z from "zod";
 
 const router = Router();
 
 router.get("/", getItems);
 
-router.get("/:id", validateId, getItemById);
+router.get("/:id", validate({ id: z.string().uuid() }), getItemById);
 
-router.post("/", validateBody(createItemSchema), createItem);
+router.post("/", validate({ body: createItemSchema }), createItem);
 
 router.patch(
   "/:id",
-  validateId,
-  validateBody(updateItemSchema),
+  validate({ id: z.string().uuid(), body: updateItemSchema }),
   updateItemById,
 );
 
-router.delete("/:id", validateId, deleteItemById);
+router.delete("/:id", validate({ id: z.string().uuid() }), deleteItemById);
 
 export default router;

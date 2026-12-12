@@ -19,7 +19,15 @@ export const itemService = {
   },
 
   async createItem(input: CreateItemInput) {
-    return await itemRepository.createItem(input);
+    try {
+      return await itemRepository.createItem(input);
+    } catch (err) {
+      if (err instanceof DatabaseError && err.code === "23505") {
+        throw new AppError("Unique field cannot be duplicated", 409);
+      }
+
+      throw err;
+    }
   },
 
   async updateItemById(id: string, input: UpdateItemInput) {
@@ -33,7 +41,7 @@ export const itemService = {
       return result;
     } catch (err) {
       if (err instanceof DatabaseError && err.code === "23505") {
-        throw new AppError("SKU already exists", 409);
+        throw new AppError("Unique field cannot be duplicated", 409);
       }
 
       throw err;

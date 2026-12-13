@@ -127,6 +127,6 @@ export const itemRepository = {
       [itemId],
     );
 
-    return result.rowCount ?? 0;
+    return result.rows[0] ?? null;
   },
 };

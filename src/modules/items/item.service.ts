@@ -49,12 +49,12 @@ export const itemService = {
   },
 
   async deleteItemById(id: string) {
-    const count = await itemRepository.deleteItemById(id);
+    const data = await itemRepository.deleteItemById(id);
 
-    if (!count) {
+    if (!data) {
       throw new NotFoundError("Item not found");
     }
 
-    return count;
+    return data;
   },
 };

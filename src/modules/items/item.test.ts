@@ -45,11 +45,17 @@ const invalidUpdateItemInput = {
   stock: -100,
 };
 
-const getItemId = async () => {
+const createTestItem = async () => {
   const result = await request(app).post("/items").send(createItemInput);
+
+  expect(result.statusCode).toBe(201);
 
   return result.body.data.id;
 };
+
+async function getItem(id: string) {
+  return pool.query("SELECT id FROM items WHERE id = $1", [id]);
+}
 
 describe("GET /items", () => {
   it("should return fetch all items", async () => {
@@ -62,11 +68,7 @@ describe("GET /items", () => {
 
 describe("GET /items/:id", () => {
   it("should return fetched item by id successfully", async () => {
-    const result = await request(app).post("/items").send(createItemInput);
-
-    expect(result.statusCode).toBe(201);
-
-    const id = result.body.data.id;
+    const id = await createTestItem();
 
     const response = await request(app).get(`/items/${id}`);
 
@@ -116,11 +118,7 @@ describe("POST /items", () => {
 
 describe("PATCH /items/:id", () => {
   it("should return updated item successfully", async () => {
-    const result = await request(app).post("/items").send(createItemInput);
-
-    expect(result.statusCode).toBe(201);
-
-    const id = result.body.data.id;
+    const id = await createTestItem();
 
     const response = await request(app)
       .patch(`/items/${id}`)
@@ -132,11 +130,7 @@ describe("PATCH /items/:id", () => {
   });
 
   it("should reject invalid item update request", async () => {
-    const result = await request(app).post("/items").send(createItemInput);
-
-    expect(result.statusCode).toBe(201);
-
-    const id = result.body.data.id;
+    const id = await createTestItem();
 
     const response = await request(app)
       .patch(`/items/${id}`)
@@ -148,11 +142,7 @@ describe("PATCH /items/:id", () => {
   });
 
   it("should reject empty fields update", async () => {
-    const result = await request(app).post("/items").send(createItemInput);
-
-    expect(result.statusCode).toBe(201);
-
-    const id = result.body.data.id;
+    const id = await createTestItem();
 
     const response = await request(app).patch(`/items/${id}`).send({});
 
@@ -179,14 +169,32 @@ describe("PATCH /items/:id", () => {
 
 describe("DELETE /items/:id", () => {
   it("should return deleted item successfully", async () => {
-    const id = await getItemId();
-
-    console.log("Item ID:", id);
+    const id = await createTestItem();
 
     const response = await request(app).delete(`/items/${id}`);
-    console.log("Deleted item ID:", response.body.data.id);
 
     expect(response.statusCode).toBe(200);
-    // expect(response.body.id).toBe(id);
+    expect(response.body.id).toBe(id);
+
+    const deletedId = response.body.id;
+
+    const confirmDeletedItem = await getItem(deletedId);
+
+    expect(confirmDeletedItem.rowCount).toBe(0);
+  });
+
+  it("should return 404 item not found", async () => {
+    const id = await createTestItem();
+
+    const response = await request(app).delete(
+      "/items/004bb835-e60f-4b6b-81ab-43223ddc0513",
+    );
+
+    expect(response.statusCode).toBe(404);
+    expect(response.body.message).toBe("Item not found");
+
+    const existingItemId = await getItem(id);
+
+    expect(existingItemId.rowCount).toBe(1);
   });
 });

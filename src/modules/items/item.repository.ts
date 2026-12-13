@@ -123,6 +123,7 @@ export const itemRepository = {
       `
       DELETE FROM items
       WHERE id = $1
+      RETURNING id
     `,
       [itemId],
     );

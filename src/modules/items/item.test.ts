@@ -22,6 +22,7 @@ const createItemInput = {
   name: "Gear Paket",
   brand: "Fujishin",
   model: "Vixion",
+  variant: "14T/42T",
 };
 
 const updateItemInput = {
@@ -30,6 +31,7 @@ const updateItemInput = {
   brand: "Fujishin",
   model: "Vixion",
   variant: "14T/42T",
+  stok: 20,
 };
 
 const invalidCreateItemInput = {
@@ -134,6 +136,17 @@ describe("PATCH /items/:id", () => {
     expect(response.statusCode).toBe(200);
     expect(response.body.data.brand).toBe(updateItemInput.brand);
     expect(response.body.data.variant).toBe(updateItemInput.variant);
+  });
+
+  it("should return updated null for variant", async () => {
+    const id = await createTestItem();
+
+    const response = await request(app)
+      .patch(`/items/${id}`)
+      .send({ variant: null });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.variant).toBe(null);
   });
 
   it("should reject invalid item update request", async () => {

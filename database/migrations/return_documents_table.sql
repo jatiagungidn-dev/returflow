@@ -7,7 +7,7 @@ CREATE TABLE return_documents (
     document_number TEXT UNIQUE NOT NULL,
     notes TEXT,
     returned_from TEXT NOT NULL,
-    received_at TIMESTAMPTZ NOT NULL,
+    received_date DATE NOT NULL,
     status verified_status NOT NULL DEFAULT 'PENDING',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

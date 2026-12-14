@@ -1,23 +1,23 @@
 import { Router } from "express";
-import { pool } from "../../config/db.js";
+import {
+  createReturnDocument,
+  fetchAllDocuments,
+  fetchDocumentById,
+} from "./return-document.controller.js";
+import { validate } from "../../middlewares/validate.js";
+import z from "zod";
+import { createReturnDocumentSchema } from "./return-document.schema.js";
 
 const router = Router();
 
-router.get("/", async (req, res) => {
-  const result = await pool.query(`
-        SELECT
-            id,
-            document_number,
-            notes,
-            returned_from,
-            received_at,
-            status,
-            created_at,
-            updated_at
-        FROM return_documents
-    `);
+router.get("/", fetchAllDocuments);
 
-  res.status(200).json({ data: result.rows });
-});
+router.get("/:id", validate({ params: z.uuid() }), fetchDocumentById);
+
+router.post(
+  "/",
+  validate({ body: createReturnDocumentSchema }),
+  createReturnDocument,
+);
 
 export default router;

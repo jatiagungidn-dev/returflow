@@ -84,6 +84,13 @@ describe("GET /items/:id", () => {
     expect(response.statusCode).toBe(404);
     expect(response.body.message).toBe("Item not found");
   });
+
+  it("should reject invalid ID", async () => {
+    const response = await request(app).get("/items/123");
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("Invalid ID");
+  });
 });
 
 describe("POST /items", () => {
@@ -174,7 +181,7 @@ describe("DELETE /items/:id", () => {
     const response = await request(app).delete(`/items/${id}`);
 
     expect(response.statusCode).toBe(200);
-    expect(response.body.id).toBe(id);
+    expect(response.body.data.id).toBe(id);
 
     const deletedId = response.body.id;
 

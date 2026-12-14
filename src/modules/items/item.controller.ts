@@ -38,5 +38,5 @@ export const deleteItemById: RequestHandler = async (_req, res) => {
 
   await itemService.deleteItemById(id);
 
-  res.status(200).json({ id: id });
+  res.status(200).json({ data: { id } });
 };

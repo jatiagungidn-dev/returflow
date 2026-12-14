@@ -3,16 +3,16 @@ import { z, type ZodType } from "zod";
 import { BadRequestError } from "./AppError.js";
 
 type ValidationRequest = {
-  id?: ZodType;
+  params?: ZodType;
   body?: ZodType;
 };
 
 export const validate =
   (schema: ValidationRequest): RequestHandler =>
   (req, res, next) => {
-    if (schema.id) {
+    if (schema.params) {
       const paramsSchema = z.object({
-        id: schema.id,
+        id: schema.params,
       });
 
       const parsed = paramsSchema.safeParse(req.params);

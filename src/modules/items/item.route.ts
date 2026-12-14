@@ -14,16 +14,16 @@ const router = Router();
 
 router.get("/", getItems);
 
-router.get("/:id", validate({ id: z.string().uuid() }), getItemById);
+router.get("/:id", validate({ params: z.string().uuid() }), getItemById);
 
 router.post("/", validate({ body: createItemSchema }), createItem);
 
 router.patch(
   "/:id",
-  validate({ id: z.string().uuid(), body: updateItemSchema }),
+  validate({ params: z.string().uuid(), body: updateItemSchema }),
   updateItemById,
 );
 
-router.delete("/:id", validate({ id: z.string().uuid() }), deleteItemById);
+router.delete("/:id", validate({ params: z.string().uuid() }), deleteItemById);
 
 export default router;

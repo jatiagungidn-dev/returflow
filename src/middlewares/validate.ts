@@ -1,27 +1,25 @@
 import type { RequestHandler } from "express";
-import { z, type ZodType } from "zod";
-import { BadRequestError } from "./AppError.js";
+import { type ZodType } from "zod";
+import { BadRequestError } from "../errors/customErrors.js";
 
 type ValidationRequest = {
-  params?: ZodType;
+  params?: ZodType<Record<string, unknown>>;
   body?: ZodType;
 };
 
 export const validate =
   (schema: ValidationRequest): RequestHandler =>
-  (req, res, next) => {
-    if (schema.params) {
-      const paramsSchema = z.object({
-        id: schema.params,
-      });
+  (req, _res, next) => {
+    req.validated = {};
 
-      const parsed = paramsSchema.safeParse(req.params);
+    if (schema.params) {
+      const parsed = schema.params.safeParse(req.params);
 
       if (!parsed.success) {
-        throw new BadRequestError("Invalid ID");
+        throw new BadRequestError("Invalid request params");
       }
 
-      res.locals.id = parsed.data.id;
+      req.validated.params = parsed.data;
     }
 
     if (schema.body) {
@@ -34,6 +32,7 @@ export const validate =
         );
       }
 
+      req.validated.body = parsed.data;
       req.body = parsed.data;
     }
 

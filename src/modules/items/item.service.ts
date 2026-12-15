@@ -1,5 +1,5 @@
 import { DatabaseError } from "pg";
-import { AppError, NotFoundError } from "../../middlewares/AppError.js";
+import { AppError, NotFoundError } from "../../errors/customErrors.js";
 import { itemRepository } from "./item.repository.js";
 import type { CreateItemInput, UpdateItemInput } from "./item.schema.js";
 

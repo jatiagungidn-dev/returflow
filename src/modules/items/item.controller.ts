@@ -8,8 +8,8 @@ export const getItems: RequestHandler = async (_req, res) => {
   res.status(200).json({ data: data });
 };
 
-export const getItemById: RequestHandler = async (_req, res) => {
-  const id = res.locals.id;
+export const getItemById: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
 
   const data = await itemService.fetchItemById(id);
 
@@ -17,24 +17,24 @@ export const getItemById: RequestHandler = async (_req, res) => {
 };
 
 export const createItem: RequestHandler = async (req, res) => {
-  const data = await itemService.createItem(req.body as CreateItemInput);
+  const body = req.validated?.body as CreateItemInput;
+
+  const data = await itemService.createItem(body);
 
   res.status(201).json({ data: data });
 };
 
 export const updateItemById: RequestHandler = async (req, res) => {
-  const id = res.locals.id;
+  const id = req.validated?.params?.id as string;
+  const body = req.validated?.body as UpdateItemInput;
 
-  const data = await itemService.updateItemById(
-    id,
-    req.body as UpdateItemInput,
-  );
+  const data = await itemService.updateItemById(id, body);
 
   res.status(200).json({ data: data });
 };
 
-export const deleteItemById: RequestHandler = async (_req, res) => {
-  const id = res.locals.id;
+export const deleteItemById: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
 
   await itemService.deleteItemById(id);
 

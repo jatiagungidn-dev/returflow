@@ -24,7 +24,7 @@ export const createItem: RequestHandler = async (req, res) => {
   res.status(201).json({ data: data });
 };
 
-export const updateItemById: RequestHandler = async (req, res) => {
+export const updateItem: RequestHandler = async (req, res) => {
   const id = req.validated?.params?.id as string;
   const body = req.validated?.body as UpdateItemInput;
 
@@ -33,7 +33,7 @@ export const updateItemById: RequestHandler = async (req, res) => {
   res.status(200).json({ data: data });
 };
 
-export const deleteItemById: RequestHandler = async (req, res) => {
+export const deleteItem: RequestHandler = async (req, res) => {
   const id = req.validated?.params?.id as string;
 
   await itemService.deleteItemById(id);

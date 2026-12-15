@@ -1,6 +1,9 @@
 import type { RequestHandler } from "express";
 import { returnDocumentService } from "./return-document.service.js";
-import type { CreateReturnDocumentInput } from "./return-document.schema.js";
+import type {
+  CreateReturnDocumentInput,
+  UpdateReturnDocumentInput,
+} from "./return-document.schema.js";
 
 export const fetchAllDocuments: RequestHandler = async (_req, res) => {
   const result = await returnDocumentService.getAllDocuments();
@@ -8,8 +11,8 @@ export const fetchAllDocuments: RequestHandler = async (_req, res) => {
   res.status(200).json({ data: result });
 };
 
-export const fetchDocumentById: RequestHandler = async (_req, res) => {
-  const id = res.locals.id;
+export const fetchDocumentById: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
 
   const result = await returnDocumentService.getDocumentById(id);
 
@@ -17,9 +20,26 @@ export const fetchDocumentById: RequestHandler = async (_req, res) => {
 };
 
 export const createReturnDocument: RequestHandler = async (req, res) => {
-  const result = await returnDocumentService.createReturnDocument(
-    req.body as CreateReturnDocumentInput,
-  );
+  const body = req.validated?.body as CreateReturnDocumentInput;
+
+  const result = await returnDocumentService.createReturnDocument(body);
 
   res.status(201).json({ data: result });
+};
+
+export const updateReturnDocument: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
+  const body = req.validated?.body as UpdateReturnDocumentInput;
+
+  const result = await returnDocumentService.updateReturnDocumentById(id, body);
+
+  res.status(200).json({ data: result });
+};
+
+export const deleteReturnDocument: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
+
+  await returnDocumentService.deleteReturnDocumentById(id);
+
+  res.status(200).json({ data: { id } });
 };

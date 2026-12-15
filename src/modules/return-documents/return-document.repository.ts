@@ -1,5 +1,8 @@
 import { pool } from "../../config/db.js";
-import type { CreateReturnDocumentInput } from "./return-document.schema.js";
+import type {
+  CreateReturnDocumentInput,
+  UpdateReturnDocumentInput,
+} from "./return-document.schema.js";
 
 export const returnDocumentRepository = {
   async getAllDocuments() {
@@ -58,13 +61,61 @@ export const returnDocumentRepository = {
     `,
       [
         input.document_number,
-        input.notes,
+        input.notes ?? null,
         input.returned_from,
         input.received_date,
-        input.status,
+        input.status ?? null,
       ],
     );
 
     return result.rows[0];
+  },
+
+  async updateReturnDocumentById(id: string, input: UpdateReturnDocumentInput) {
+    const result = await pool.query(
+      `
+      UPDATE return_documents
+      SET 
+        document_number = COALESCE($1, document_number),
+        notes = COALESCE($2, notes),
+        returned_from = COALESCE($3, returned_from),
+        received_date = COALESCE($4, received_date),
+        status = COALESCE($5, status),
+        updated_at = NOW()
+      WHERE id = $6
+      RETURNING
+        id,
+        document_number,
+        notes,
+        returned_from,
+        received_date::text,
+        status,
+        created_at,
+        updated_at
+    `,
+      [
+        input.document_number ?? null,
+        input.notes ?? null,
+        input.returned_from ?? null,
+        input.received_date ?? null,
+        input.status ?? null,
+        id,
+      ],
+    );
+
+    return result.rows[0] ?? null;
+  },
+
+  async deleteReturnDocumentById(id: string) {
+    const result = await pool.query(
+      `
+      DELETE FROM return_documents
+      WHERE id = $1
+      RETURNING id
+    `,
+      [id],
+    );
+
+    return result.rows[0] ?? null;
   },
 };

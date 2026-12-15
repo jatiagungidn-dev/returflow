@@ -91,7 +91,7 @@ describe("GET /items/:id", () => {
     const response = await request(app).get("/items/123");
 
     expect(response.statusCode).toBe(400);
-    expect(response.body.message).toBe("Invalid ID");
+    expect(response.body.message).toBe("Invalid request params");
   });
 });
 

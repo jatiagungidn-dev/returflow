@@ -1,10 +1,10 @@
 import { Router } from "express";
 import {
   createItem,
-  deleteItemById,
+  deleteItem,
   getItemById,
   getItems,
-  updateItemById,
+  updateItem,
 } from "./item.controller.js";
 import { createItemSchema, updateItemSchema } from "./item.schema.js";
 import { validate } from "../../middlewares/validate.js";
@@ -28,13 +28,13 @@ router.patch(
     params: z.object({ id: z.string().uuid() }),
     body: updateItemSchema,
   }),
-  updateItemById,
+  updateItem,
 );
 
 router.delete(
   "/:id",
   validate({ params: z.object({ id: z.string().uuid() }) }),
-  deleteItemById,
+  deleteItem,
 );
 
 export default router;

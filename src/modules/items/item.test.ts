@@ -31,7 +31,7 @@ const updateItemInput = {
   brand: "Fujishin",
   model: "Vixion",
   variant: "14T/42T",
-  stok: 20,
+  stock: 20,
 };
 
 const invalidCreateItemInput = {
@@ -196,7 +196,7 @@ describe("DELETE /items/:id", () => {
     expect(response.statusCode).toBe(200);
     expect(response.body.data.id).toBe(id);
 
-    const deletedId = response.body.id;
+    const deletedId = response.body.data.id;
 
     const confirmDeletedItem = await getItem(deletedId);
 

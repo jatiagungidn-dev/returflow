@@ -77,12 +77,12 @@ export const returnDocumentRepository = {
       UPDATE return_documents
       SET 
         document_number = COALESCE($1, document_number),
-        notes = COALESCE($2, notes),
-        returned_from = COALESCE($3, returned_from),
-        received_date = COALESCE($4, received_date),
-        status = COALESCE($5, status),
+        notes = CASE WHEN $2::boolean THEN $3 ELSE notes END,
+        returned_from = COALESCE($4, returned_from),
+        received_date = COALESCE($5, received_date),
+        status = COALESCE($6, status),
         updated_at = NOW()
-      WHERE id = $6
+      WHERE id = $7
       RETURNING
         id,
         document_number,
@@ -95,6 +95,7 @@ export const returnDocumentRepository = {
     `,
       [
         input.document_number ?? null,
+        input.notes !== undefined,
         input.notes ?? null,
         input.returned_from ?? null,
         input.received_date ?? null,

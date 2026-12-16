@@ -91,15 +91,13 @@ Sesuaikan username, password, host, dan nama database dengan konfigurasi Postgre
 
 ### 4. Jalankan migration
 
-Saat ini migration tersedia sebagai file SQL terpisah. Jalankan urutannya dengan `psql`:
+Jalankan migration dari root project:
 
 ```bash
-psql "$DATABASE_URL" -f database/migrations/items_table.sql
-psql "$DATABASE_URL" -f database/migrations/return_documents_table.sql
-psql "$DATABASE_URL" -f database/migrations/return_items_table.sql
+npm run migrate
 ```
 
-> Urutan migration penting: `items` dan `return_documents` harus tersedia sebelum `return_items` membuat foreign key.
+Runner menerapkan file SQL sesuai urutan dependency dan mencatat file yang sudah berhasil dijalankan di tabel `schema_migrations`, sehingga migration yang sama tidak diterapkan ulang.
 
 ### 5. Jalankan server
 

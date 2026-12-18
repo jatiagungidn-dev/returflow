@@ -1,16 +1,49 @@
 import { Router } from "express";
 import z from "zod";
 import { validate } from "../../middlewares/validate.js";
-import { createReturnItemSchema } from "./return-item.schema.js";
+import {
+  createReturnItemSchema,
+  updateReturnItemSchema,
+} from "./return-item.schema.js";
 import {
   createReturnItem,
+  deleteReturnItemById,
   getAllReturnItems,
+  getReturnItemById,
+  getReturnItemByReturnDocument,
+  updateReturnItemById,
 } from "./return-item.controller.js";
 
 const router = Router();
 
 router.get("/", getAllReturnItems);
 
+router.get(
+  "/:id",
+  validate({ params: z.object({ id: z.string().uuid() }) }),
+  getReturnItemById,
+);
+
+router.get(
+  "/return-documents/:id",
+  validate({ params: z.object({ id: z.string().uuid() }) }),
+  getReturnItemByReturnDocument,
+);
+
 router.post("/", validate({ body: createReturnItemSchema }), createReturnItem);
 
+router.patch(
+  "/:id",
+  validate({
+    params: z.object({ id: z.string().uuid() }),
+    body: updateReturnItemSchema,
+  }),
+  updateReturnItemById,
+);
+
+router.delete(
+  "/:id",
+  validate({ params: z.object({ id: z.string().uuid() }) }),
+  deleteReturnItemById,
+);
 export default router;

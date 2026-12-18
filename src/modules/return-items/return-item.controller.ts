@@ -8,10 +8,46 @@ export const getAllReturnItems: RequestHandler = async (_req, res) => {
   res.status(200).json({ count: result.length, data: result });
 };
 
+export const getReturnItemById: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
+
+  const result = await returnItemService.getReturnItemById(id);
+
+  res.status(200).json({ data: result });
+};
+
+export const getReturnItemByReturnDocument: RequestHandler = async (
+  req,
+  res,
+) => {
+  const id = req.validated?.params?.id as string;
+
+  const result = await returnItemService.getReturnItemByReturnDocument(id);
+
+  res.status(200).json({ data: result });
+};
+
 export const createReturnItem: RequestHandler = async (req, res) => {
   const body = req.validated?.body as CreateReturnItemInput;
 
   const result = await returnItemService.createReturnItem(body);
 
   res.status(201).json({ data: result });
+};
+
+export const updateReturnItemById: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
+  const body = req.validated?.body as CreateReturnItemInput;
+
+  const result = await returnItemService.updateReturnItemById(id, body);
+
+  res.status(200).json({ data: result });
+};
+
+export const deleteReturnItemById: RequestHandler = async (req, res) => {
+  const id = req.validated?.params?.id as string;
+
+  await returnItemService.deleteReturnItemById(id);
+
+  res.status(200).json({ data: { id } });
 };

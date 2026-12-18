@@ -1,5 +1,8 @@
 import { pool } from "../../config/db.js";
-import type { CreateReturnItemInput } from "./return-item.schema.js";
+import type {
+  CreateReturnItemInput,
+  UpdateReturnItemInput,
+} from "./return-item.schema.js";
 
 export const returnItemRepository = {
   async getAllReturnItems() {
@@ -11,17 +14,67 @@ export const returnItemRepository = {
             ri.expected_qty,
             ri.good_qty,
             ri.damaged_qty,
-            COALESCE(ri.good_qty + ri.damaged_qty, 0) AS total_qty,
+            COALESCE(ri.good_qty, 0) + COALESCE(ri.damaged_qty, 0) AS total_qty,
             i.name,
             i.brand,
             i.model,
-            re.returned_from
+            rd.returned_from
         FROM return_items ri
         JOIN items i ON ri.item_id = i.id
-        JOIN return_documents re ON ri.return_document_id = re.id
+        JOIN return_documents rd ON ri.return_document_id = rd.id
     `);
 
     return result.rows;
+  },
+
+  async getReturnItemById(id: string) {
+    const result = await pool.query(
+      `
+        SELECT
+            ri.id,
+            ri.item_id,
+            ri.return_document_id,
+            ri.expected_qty,
+            ri.good_qty,
+            ri.damaged_qty,
+            COALESCE(ri.good_qty, 0) + COALESCE(ri.damaged_qty, 0) AS total_qty,
+            i.name,
+            i.brand,
+            i.model,
+            rd.returned_from
+        FROM return_items ri
+        JOIN items i ON ri.item_id = i.id
+        JOIN return_documents rd ON ri.return_document_id = rd.id
+        WHERE ri.id = $1
+    `,
+      [id],
+    );
+
+    return result.rows[0] ?? null;
+  },
+
+  async getReturnItemByReturnDocumentId(returnDocumentId: string) {
+    const result = await pool.query(
+      `
+        SELECT
+            ri.id,
+            ri.item_id,
+            ri.return_document_id,
+            ri.expected_qty,
+            ri.good_qty,
+            ri.damaged_qty,
+            COALESCE(ri.good_qty, 0) + COALESCE(ri.damaged_qty, 0) AS total_qty,
+            i.name,
+            i.brand,
+            i.model
+        FROM return_items ri
+        JOIN items i ON ri.item_id = i.id
+        WHERE ri.return_document_id = $1
+    `,
+      [returnDocumentId],
+    );
+
+    return result.rows[0];
   },
 
   async createReturnItem(input: CreateReturnItemInput) {
@@ -54,11 +107,58 @@ export const returnItemRepository = {
         input.item_id,
         input.return_document_id,
         input.expected_qty,
-        input.good_qty,
-        input.damaged_qty,
+        input.good_qty ?? null,
+        input.damaged_qty ?? null,
       ],
     );
 
     return result.rows[0];
+  },
+
+  async updateReturnItemById(id: string, input: UpdateReturnItemInput) {
+    const result = await pool.query(
+      `
+        UPDATE return_items
+        SET
+            expected_qty = COALESCE($1, expected_qty),
+            good_qty = CASE WHEN $2::boolean THEN $3 ELSE good_qty END,
+            damaged_qty = CASE WHEN $4::boolean THEN $5 ELSE damaged_qty END,
+            updated_at = NOW()
+        WHERE id = $6
+        RETURNING
+            id,
+            item_id,
+            return_document_id,
+            expected_qty,
+            good_qty,
+            damaged_qty,
+            COALESCE(good_qty, 0) + COALESCE(damaged_qty, 0) AS total_qty,
+            created_at,
+            updated_at
+    `,
+      [
+        input.expected_qty ?? null,
+        input.good_qty !== undefined,
+        input.good_qty ?? null,
+        input.damaged_qty !== undefined,
+        input.damaged_qty ?? null,
+        id,
+      ],
+    );
+
+    return result.rows[0] ?? null;
+  },
+
+  async deleteReturnItemById(id: string) {
+    const result = await pool.query(
+      `
+      DELETE FROM return_items
+      WHERE id = $1
+      RETURNING id
+    `,
+      [id],
+    );
+
+    return result.rows[0] ?? null;
   },
 };

@@ -6,10 +6,10 @@ import { env } from "../../config/env.js";
 
 beforeEach(async () => {
   if (env.NODE_ENV !== "test") {
-    console.error("Invalid environment");
-    process.exit(1);
+    throw new Error("Invalid environment");
   }
 
+  await pool.query("DELETE FROM return_items");
   await pool.query("DELETE FROM items");
 });
 

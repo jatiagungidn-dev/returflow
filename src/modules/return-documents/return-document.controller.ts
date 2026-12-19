@@ -8,7 +8,7 @@ import type {
 export const fetchAllDocuments: RequestHandler = async (_req, res) => {
   const result = await returnDocumentService.getAllDocuments();
 
-  res.status(200).json({ data: result });
+  res.status(200).json({ count: result.length, data: result });
 };
 
 export const fetchDocumentById: RequestHandler = async (req, res) => {

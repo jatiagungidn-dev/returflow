@@ -5,7 +5,7 @@ import type { CreateItemInput, UpdateItemInput } from "./item.schema.js";
 export const getItems: RequestHandler = async (_req, res) => {
   const data = await itemService.fetchItems();
 
-  res.status(200).json({ data: data });
+  res.status(200).json({ count: data.length, data: data });
 };
 
 export const getItemById: RequestHandler = async (req, res) => {

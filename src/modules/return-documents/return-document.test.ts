@@ -6,7 +6,7 @@ import { pool } from "../../config/db.js";
 
 beforeEach(async () => {
   if (env.NODE_ENV !== "test") {
-    throw new Error("Invalid environment variable");
+    throw new Error("Invalid environment");
   }
 
   await pool.query("DELETE FROM return_items");

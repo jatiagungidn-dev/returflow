@@ -34,36 +34,23 @@ const createReturnDocumentInput = {
   status: "PENDING",
 };
 
-async function createItemId(): Promise<string> {
+async function createItemId() {
   const response = await request(app).post("/items").send(createItemInput);
 
   expect(response.statusCode).toBe(201);
-  return response.body.data.id as string;
+  return response.body.data.id;
 }
 
-async function createReturnDocumentId(): Promise<string> {
+async function createReturnDocumentId() {
   const response = await request(app)
     .post("/return-documents")
     .send(createReturnDocumentInput);
 
   expect(response.statusCode).toBe(201);
-  return response.body.data.id as string;
+  return response.body.data.id;
 }
 
-async function createTestReturnItem(itemId: string, returnDocumentId: string) {
-  const input = {
-    item_id: itemId,
-    return_document_id: returnDocumentId,
-    expected_qty: 10,
-    good_qty: 9,
-    damaged_qty: 1,
-  };
-
-  const response = await request(app).post("/return-items").send(input);
-  expect(response.statusCode).toBe(201);
-
-  return { input, id: response.body.data.id as string };
-}
+const NOT_EXISTS_ID = "1052668e-b6df-4d26-88cf-ec90ace33f95";
 
 describe("GET /return-items", () => {
   it("should return fetched return items with empty array", async () => {
@@ -74,11 +61,108 @@ describe("GET /return-items", () => {
   });
 });
 
-describe("POST /return-items", () => {
-  it("should create a return item successfully", async () => {
-    const itemId = await createItemId();
-    const returnDocumentId = await createReturnDocumentId();
+describe("GET /return-items/:id", () => {
+  let itemId: string;
+  let returnDocumentId: string;
 
+  async function createReturnItemTest() {
+    itemId = await createItemId();
+    returnDocumentId = await createReturnDocumentId();
+
+    const response = await request(app).post("/return-items").send({
+      item_id: itemId,
+      return_document_id: returnDocumentId,
+      expected_qty: 10,
+      good_qty: 9,
+      damaged_qty: 1,
+    });
+
+    expect(response.statusCode).toBe(201);
+
+    return response.body.data.id;
+  }
+
+  it("should return fetched return item by id", async () => {
+    const id = await createReturnItemTest();
+
+    const response = await request(app).get(`/return-items/${id}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.id).toBe(id);
+  });
+
+  it("should return 404 return item not found", async () => {
+    const response = await request(app).get(`/return-items/${NOT_EXISTS_ID}`);
+
+    expect(response.statusCode).toBe(404);
+    expect(response.body.message).toBe("Return item not found");
+  });
+
+  it("should reject invalid ID", async () => {
+    const response = await request(app).get(`/return-items/123ABC`);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("Invalid request params");
+  });
+});
+
+describe("GET /return-items/return-documents/:id", () => {
+  let itemId: string;
+  let returnDocumentId: string;
+
+  beforeEach(async () => {
+    itemId = await createItemId();
+    returnDocumentId = await createReturnDocumentId();
+
+    const response = await request(app).post("/return-items").send({
+      item_id: itemId,
+      return_document_id: returnDocumentId,
+      expected_qty: 10,
+      good_qty: 9,
+      damaged_qty: 1,
+    });
+
+    expect(response.statusCode).toBe(201);
+  });
+
+  it("should return fetched return document successfully", async () => {
+    const response = await request(app).get(
+      `/return-items/return-documents/${returnDocumentId}`,
+    );
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.return_document_id).toBe(returnDocumentId);
+  });
+
+  it("should return 404 return document not found", async () => {
+    const response = await request(app).get(
+      `/return-items/return-documents/${NOT_EXISTS_ID}`,
+    );
+
+    expect(response.statusCode).toBe(404);
+    expect(response.body.message).toBe("Return document not found");
+  });
+
+  it("should reject invalid ID", async () => {
+    const response = await request(app).get(
+      `/return-items/return-documents/123ABC`,
+    );
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("Invalid request params");
+  });
+});
+
+describe("POST /return-items", () => {
+  let itemId: string;
+  let returnDocumentId: string;
+
+  beforeEach(async () => {
+    itemId = await createItemId();
+    returnDocumentId = await createReturnDocumentId();
+  });
+
+  it("should create a return item successfully", async () => {
     const response = await request(app).post("/return-items").send({
       item_id: itemId,
       return_document_id: returnDocumentId,
@@ -90,12 +174,17 @@ describe("POST /return-items", () => {
     expect(response.statusCode).toBe(201);
     expect(response.body.data.item_id).toBe(itemId);
     expect(response.body.data.return_document_id).toBe(returnDocumentId);
+
+    const result = await pool.query(`
+      SELECT
+        COALESCE(good_qty, 0) + COALESCE(damaged_qty, 0) AS total_qty
+      FROM return_items
+    `);
+
+    expect(result.rowCount).toBe(1);
   });
 
   it("should reject invalid return item data", async () => {
-    const itemId = await createItemId();
-    const returnDocumentId = await createReturnDocumentId();
-
     const response = await request(app).post("/return-items").send({
       item_id: itemId,
       return_document_id: returnDocumentId,
@@ -110,10 +199,15 @@ describe("POST /return-items", () => {
   });
 
   it("should reject a duplicated item and document combination", async () => {
-    const itemId = await createItemId();
-    const returnDocumentId = await createReturnDocumentId();
+    const response = await request(app).post("/return-items").send({
+      item_id: itemId,
+      return_document_id: returnDocumentId,
+      expected_qty: 10,
+      good_qty: 9,
+      damaged_qty: 1,
+    });
 
-    await createTestReturnItem(itemId, returnDocumentId);
+    expect(response.statusCode).toBe(201);
 
     const duplicate = await request(app).post("/return-items").send({
       item_id: itemId,
@@ -128,8 +222,6 @@ describe("POST /return-items", () => {
   });
 
   it("should reject an invalid item foreign key", async () => {
-    const returnDocumentId = await createReturnDocumentId();
-
     const response = await request(app).post("/return-items").send({
       item_id: "1052668e-b6df-4d26-88cf-ec90ace33f95",
       return_document_id: returnDocumentId,
@@ -143,8 +235,6 @@ describe("POST /return-items", () => {
   });
 
   it("should reject an invalid return document foreign key", async () => {
-    const itemId = await createItemId();
-
     const response = await request(app).post("/return-items").send({
       item_id: itemId,
       return_document_id: "1052668e-b6df-4d26-88cf-ec90ace33f95",

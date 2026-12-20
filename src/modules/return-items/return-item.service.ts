@@ -15,7 +15,7 @@ export const returnItemService = {
     const result = await returnItemRepository.getReturnItemById(id);
 
     if (!result) {
-      throw new NotFoundError("Return Item not found");
+      throw new NotFoundError("Return item not found");
     }
 
     return result;

@@ -13,6 +13,7 @@ export const createReturnItemSchema = baseReturnItemSchema;
 export const updateReturnItemSchema = baseReturnItemSchema
   .omit({ item_id: true, return_document_id: true })
   .partial()
+  .strict()
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field must be provided for update",
   });

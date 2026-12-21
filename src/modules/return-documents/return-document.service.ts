@@ -55,12 +55,24 @@ export const returnDocumentService = {
   },
 
   async deleteReturnDocumentById(id: string) {
-    const result = await returnDocumentRepository.deleteReturnDocumentById(id);
+    try {
+      const result =
+        await returnDocumentRepository.deleteReturnDocumentById(id);
 
-    if (!result) {
-      throw new NotFoundError("Return document not found");
+      if (!result) {
+        throw new NotFoundError("Return document not found");
+      }
+
+      return result;
+    } catch (err) {
+      if (err instanceof DatabaseError && err.code === "23503") {
+        throw new AppError(
+          "Cannot delete return document because it still contains return items",
+          409,
+        );
+      }
+
+      throw err;
     }
-
-    return result;
   },
 };

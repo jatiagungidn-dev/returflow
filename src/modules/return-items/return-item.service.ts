@@ -51,25 +51,13 @@ export const returnItemService = {
   },
 
   async updateReturnItemById(id: string, input: UpdateReturnItemInput) {
-    try {
-      const result = await returnItemRepository.updateReturnItemById(id, input);
+    const result = await returnItemRepository.updateReturnItemById(id, input);
 
-      if (!result) {
-        throw new NotFoundError("Return item not found");
-      }
-
-      return result;
-    } catch (err) {
-      if (err instanceof DatabaseError && err.code === "23503") {
-        throw new NotFoundError("Invalid item id or return document id");
-      }
-
-      if (err instanceof DatabaseError && err.code === "23505") {
-        throw new AppError("Unique field cannot be duplicated", 409);
-      }
-
-      throw err;
+    if (!result) {
+      throw new NotFoundError("Return item not found");
     }
+
+    return result;
   },
 
   async deleteReturnItemById(id: string) {

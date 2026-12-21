@@ -1,6 +1,9 @@
 import type { RequestHandler } from "express";
 import { returnItemService } from "./return-item.service.js";
-import type { CreateReturnItemInput } from "./return-item.schema.js";
+import type {
+  CreateReturnItemInput,
+  UpdateReturnItemInput,
+} from "./return-item.schema.js";
 
 export const getAllReturnItems: RequestHandler = async (_req, res) => {
   const result = await returnItemService.getAllReturnItems();
@@ -37,7 +40,7 @@ export const createReturnItem: RequestHandler = async (req, res) => {
 
 export const updateReturnItemById: RequestHandler = async (req, res) => {
   const id = req.validated?.params?.id as string;
-  const body = req.validated?.body as CreateReturnItemInput;
+  const body = req.validated?.body as UpdateReturnItemInput;
 
   const result = await returnItemService.updateReturnItemById(id, body);
 

@@ -49,12 +49,22 @@ export const itemService = {
   },
 
   async deleteItemById(id: string) {
-    const data = await itemRepository.deleteItemById(id);
+    try {
+      const data = await itemRepository.deleteItemById(id);
 
-    if (!data) {
-      throw new NotFoundError("Item not found");
+      if (!data) {
+        throw new NotFoundError("Item not found");
+      }
+
+      return data;
+    } catch (err) {
+      if (err instanceof DatabaseError && err.code === "23503") {
+        throw new AppError(
+          "Cannot delete item because it is referenced by return items",
+          409,
+        );
+      }
+      throw err;
     }
-
-    return data;
   },
 };

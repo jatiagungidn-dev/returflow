@@ -74,7 +74,7 @@ export const returnItemRepository = {
       [returnDocumentId],
     );
 
-    return result.rows[0];
+    return result.rows;
   },
 
   async createReturnItem(input: CreateReturnItemInput) {

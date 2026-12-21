@@ -15,6 +15,16 @@ Project ini berfokus pada konsep yang relevan untuk backend junior:
 - Migrasi dan desain relasi database
 - Pengelolaan dokumen pengembalian beserta item di dalamnya
 
+## Preview / Screenshots
+
+Screenshot antarmuka demo ReturnFlow:
+
+![Inventory](docs/screenshots/inventory.png)
+
+![Return documents](docs/screenshots/return-documents.png)
+
+![Return items](docs/screenshots/return-items.png)
+
 ## Tech Stack
 
 - Node.js
@@ -35,23 +45,65 @@ return-work/
 ├── database/
 │   ├── migrate.ts
 │   └── migrations/
-│       ├── items_table.sql
-│       ├── return_documents_table.sql
-│       └── return_items_table.sql
+│       ├── 001_create_items_table.sql
+│       ├── 002_create_return_documents_table.sql
+│       └── 003_create_return_items_table.sql
+├── frontend/
+│   ├── index.html
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       ├── api.js
+│       ├── app.js
+│       ├── items.js
+│       ├── returnDocuments.js
+│       └── returnItems.js
 ├── src/
 │   ├── app.ts
 │   ├── server.ts
 │   ├── config/
+│   │   ├── db.ts
+│   │   └── env.ts
 │   ├── errors/
+│   │   └── customErrors.ts
 │   ├── middlewares/
+│   │   ├── errorHandler.ts
+│   │   └── validate.ts
 │   ├── modules/
 │   │   ├── items/
-│   │   └── return-documents/
+│   │   │   ├── item.controller.ts
+│   │   │   ├── item.repository.ts
+│   │   │   ├── item.route.ts
+│   │   │   ├── item.schema.ts
+│   │   │   ├── item.service.ts
+│   │   │   └── item.test.ts
+│   │   ├── return-documents/
+│   │   │   ├── return-document.controller.ts
+│   │   │   ├── return-document.repository.ts
+│   │   │   ├── return-document.route.ts
+│   │   │   ├── return-document.schema.ts
+│   │   │   ├── return-document.service.ts
+│   │   │   └── return-document.test.ts
+│   │   └── return-items/
+│   │       ├── return-item.controller.ts
+│   │       ├── return-item.repository.ts
+│   │       ├── return-item.route.ts
+│   │       ├── return-item.schema.ts
+│   │       ├── return-item.service.ts
+│   │       └── return-item.test.ts
 │   └── types/
+│       └── express.d.ts
+├── .gitignore
 ├── .env.example
+├── package-lock.json
 ├── package.json
+├── README.md
 └── tsconfig.json
 ```
+
+## Frontend
+
+Folder `/frontend` berisi antarmuka demo modular berbasis Vanilla HTML, CSS, dan JavaScript ES Modules, tanpa framework atau build step. Jalankan dengan extension Live Server atau dari root project menggunakan `npx serve frontend`. Fokus utama project ini tetap backend REST API, skema dan migration PostgreSQL, serta integration test; frontend ini merupakan antarmuka demo yang dibuat dengan bantuan AI berdasarkan kontrak API.
 
 ## Instalasi
 
@@ -267,6 +319,45 @@ POST /return-documents
 }
 ```
 
+### Return Items
+
+| Method   | Endpoint                             | Deskripsi                                    |
+| -------- | ------------------------------------ | -------------------------------------------- |
+| `GET`    | `/return-items`                      | Mendapatkan semua item pengembalian          |
+| `GET`    | `/return-items/:id`                  | Mendapatkan item pengembalian berdasarkan ID |
+| `GET`    | `/return-items/return-documents/:id` | Mendapatkan item berdasarkan ID dokumen      |
+| `POST`   | `/return-items`                      | Menambahkan item ke dokumen pengembalian     |
+| `PATCH`  | `/return-items/:id`                  | Memperbarui jumlah item pengembalian         |
+| `DELETE` | `/return-items/:id`                  | Menghapus item dari dokumen pengembalian     |
+
+Contoh request untuk menambahkan item. `good_qty` dan `damaged_qty` boleh bernilai `null`:
+
+```json
+POST /return-items
+
+{
+  "item_id": "550e8400-e29b-41d4-a716-446655440001",
+  "return_document_id": "550e8400-e29b-41d4-a716-446655440002",
+  "expected_qty": 5,
+  "good_qty": 4,
+  "damaged_qty": 1
+}
+```
+
+Contoh request untuk memperbarui jumlah:
+
+```json
+PATCH /return-items/550e8400-e29b-41d4-a716-446655440003
+
+{
+  "expected_qty": 5,
+  "good_qty": 4,
+  "damaged_qty": null
+}
+```
+
+`PATCH /return-items/:id` hanya menerima `expected_qty`, `good_qty`, dan `damaged_qty`; `item_id` serta `return_document_id` tidak dapat diubah lewat endpoint ini.
+
 ## Format Error
 
 Error aplikasi dikirim dalam format JSON:
@@ -300,16 +391,10 @@ npm test
 
 Area pengujian saat ini:
 
-- Fetch semua item
-- Fetch item berdasarkan ID
-- Create item
-- Update item
-- Delete item
-- Validasi UUID
-- Validasi body Zod
-- Response 404
-- Duplicate SKU
-- Partial update
+- [x] Integration test CRUD dan validasi untuk `items`
+- [x] Integration test CRUD dan validasi untuk `return-documents`
+- [x] Integration test CRUD dan validasi untuk `return-items`
+- [x] Validasi UUID, response 404, data duplikat, dan partial update
 
 Untuk setiap pengujian database, gunakan database terpisah agar data development tidak terhapus.
 
@@ -317,26 +402,28 @@ Untuk setiap pengujian database, gunakan database terpisah agar data development
 
 Fitur MVP yang disarankan untuk diprioritaskan:
 
-1. Endpoint CRUD untuk item
-2. Endpoint CRUD untuk dokumen return
-3. Endpoint untuk mengelola item di dalam dokumen return
-4. Validasi bahwa `good_qty + damaged_qty` sesuai jumlah yang diterima
-5. Transaksi database saat dokumen dan detailnya dibuat bersamaan
-6. Update stok secara konsisten
-7. Pagination, search, dan sorting
-8. Authentication
-9. Perubahan status yang mengikuti aturan bisnis
-10. Audit log dan riwayat stok
+1. [x] Endpoint CRUD untuk item
+2. [x] Endpoint CRUD untuk dokumen return
+3. [x] Endpoint CRUD untuk item di dalam dokumen return
+4. [ ] Validasi bahwa `good_qty + damaged_qty` sesuai jumlah yang diterima
+5. [ ] Transaksi database saat dokumen dan detailnya dibuat bersamaan
+6. [ ] Update stok secara konsisten
+7. [ ] Pagination, search, dan sorting pada API
+8. [ ] Authentication
+9. [ ] Perubahan status yang mengikuti aturan bisnis
+10. [ ] Audit log dan riwayat stok
 
 ## Rencana Pengembangan
 
-- [ ] Implementasi lengkap CRUD `return_items`
+- [x] Implementasi lengkap CRUD `return_items`
 - [ ] Buat satu transaksi untuk dokumen beserta detailnya
 - [ ] Validasi jumlah barang
 - [ ] Sinkronisasi stok saat penerimaan diselesaikan
 - [ ] Tambahkan pagination dan filtering
-- [ ] Tambahkan migration runner
-- [ ] Tambahkan test untuk return document
+- [x] Tambahkan migration runner
+- [x] Tambahkan integration test untuk `items`
+- [x] Tambahkan integration test untuk `return-documents`
+- [x] Tambahkan integration test untuk `return-items`
 - [ ] Tambahkan authentication
 - [ ] Tambahkan peran dan authorization
 - [ ] Tambahkan status history

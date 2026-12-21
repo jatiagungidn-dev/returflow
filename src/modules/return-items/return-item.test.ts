@@ -50,6 +50,23 @@ async function createReturnDocumentId() {
   return response.body.data.id;
 }
 
+async function createReturnItemTest() {
+  const itemId = await createItemId();
+  const returnDocumentId = await createReturnDocumentId();
+
+  const response = await request(app).post("/return-items").send({
+    item_id: itemId,
+    return_document_id: returnDocumentId,
+    expected_qty: 10,
+    good_qty: 9,
+    damaged_qty: 1,
+  });
+
+  expect(response.statusCode).toBe(201);
+
+  return response.body.data.id;
+}
+
 const NOT_EXISTS_ID = "1052668e-b6df-4d26-88cf-ec90ace33f95";
 
 describe("GET /return-items", () => {
@@ -62,26 +79,6 @@ describe("GET /return-items", () => {
 });
 
 describe("GET /return-items/:id", () => {
-  let itemId: string;
-  let returnDocumentId: string;
-
-  async function createReturnItemTest() {
-    itemId = await createItemId();
-    returnDocumentId = await createReturnDocumentId();
-
-    const response = await request(app).post("/return-items").send({
-      item_id: itemId,
-      return_document_id: returnDocumentId,
-      expected_qty: 10,
-      good_qty: 9,
-      damaged_qty: 1,
-    });
-
-    expect(response.statusCode).toBe(201);
-
-    return response.body.data.id;
-  }
-
   it("should return fetched return item by id", async () => {
     const id = await createReturnItemTest();
 
@@ -245,5 +242,99 @@ describe("POST /return-items", () => {
 
     expect(response.statusCode).toBe(404);
     expect(response.body.message).toBe("Invalid item id or return document id");
+  });
+});
+
+describe("PATCH /return-items/:id", () => {
+  it("should return updated return item successfully", async () => {
+    const id = await createReturnItemTest();
+
+    const response = await request(app).patch(`/return-items/${id}`).send({
+      good_qty: 8,
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.data.good_qty).toBe(8);
+  });
+
+  it("should reject invalid request update data", async () => {
+    const id = await createReturnItemTest();
+
+    const response = await request(app)
+      .patch(`/return-items/${id}`)
+      .send({ expected_qty: -5 });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("Invalid request body data");
+    expect(response.body.details.fieldErrors).toHaveProperty("expected_qty");
+  });
+
+  it("should return 404 return item not found", async () => {
+    const response = await request(app)
+      .patch(`/return-items/${NOT_EXISTS_ID}`)
+      .send({ expected_qty: 20 });
+
+    expect(response.statusCode).toBe(404);
+    expect(response.body.message).toBe("Return item not found");
+  });
+
+  it("should reject invalid ID", async () => {
+    const response = await request(app)
+      .patch(`/return-items/123ABC`)
+      .send({ expected_qty: 20 });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("Invalid request params");
+  });
+});
+
+describe("DELETE /return-items/:id", () => {
+  async function checkDeleted(id: string) {
+    return await pool.query(
+      `
+      SELECT id FROM return_items WHERE id = $1
+    `,
+      [id],
+    );
+  }
+
+  it("should delete return item successfully", async () => {
+    const id = await createReturnItemTest();
+
+    const response = await request(app).delete(`/return-items/${id}`);
+
+    expect(response.statusCode).toBe(200);
+
+    const deleted = await checkDeleted(id);
+
+    expect(deleted.rowCount).toBe(0);
+  });
+
+  it("should return 404 return item not found", async () => {
+    const id = await createReturnItemTest();
+
+    const response = await request(app).delete(
+      `/return-items/${NOT_EXISTS_ID}`,
+    );
+
+    expect(response.statusCode).toBe(404);
+    expect(response.body.message).toBe("Return item not found");
+
+    const deleted = await checkDeleted(id);
+
+    expect(deleted.rowCount).toBe(1);
+  });
+
+  it("should reject invalid ID", async () => {
+    const id = await createReturnItemTest();
+
+    const response = await request(app).delete(`/return-items/123ABC`);
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.message).toBe("Invalid request params");
+
+    const deleted = await checkDeleted(id);
+
+    expect(deleted.rowCount).toBe(1);
   });
 });

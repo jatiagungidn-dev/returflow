@@ -2,23 +2,23 @@ import { pool } from "../../config/db.js";
 import type { CreateItemInput, UpdateItemInput } from "./item.schema.js";
 
 export const itemRepository = {
-  async getAllItems() {
-    const result = await pool.query(`
-            SELECT
-                id,
-                sku,
-                name,
-                brand,
-                model,
-                variant,
-                unit_qty,
-                stock,
-                created_at,
-                updated_at
-            FROM items
-        `);
+  async getAllItems(page: number, limit: number) {
+    const offset = (page - 1) * limit;
 
-    return result.rows;
+    const [itemResult, countResult] = await Promise.all([
+      pool.query(
+        `
+        SELECT id, sku, name, brand, model, variant, created_at, updated_at
+        FROM items
+        ORDER BY created_at DESC
+        LIMIT $1 OFFSET $2
+      `,
+        [limit, offset],
+      ),
+      pool.query(`SELECT COUNT(*)::int AS total FROM items`),
+    ]);
+
+    return { rows: itemResult.rows, total: countResult.rows[0].total };
   },
 
   async getItemById(itemId: string) {

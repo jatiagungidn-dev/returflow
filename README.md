@@ -419,7 +419,7 @@ Fitur MVP yang disarankan untuk diprioritaskan:
 - [ ] Buat satu transaksi untuk dokumen beserta detailnya
 - [ ] Validasi jumlah barang
 - [ ] Sinkronisasi stok saat penerimaan diselesaikan
-- [ ] Tambahkan pagination dan filtering
+- [x] Tambahkan pagination dan filtering
 - [x] Tambahkan migration runner
 - [x] Tambahkan integration test untuk `items`
 - [x] Tambahkan integration test untuk `return-documents`

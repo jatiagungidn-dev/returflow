@@ -1,11 +1,16 @@
 import type { RequestHandler } from "express";
 import { itemService } from "./item.service.js";
-import type { CreateItemInput, UpdateItemInput } from "./item.schema.js";
+import type {
+  CreateItemInput,
+  GetItemQuery,
+  UpdateItemInput,
+} from "./item.schema.js";
 
-export const getItems: RequestHandler = async (_req, res) => {
-  const data = await itemService.fetchItems();
+export const getItems: RequestHandler = async (req, res) => {
+  const query = req.validated?.query as GetItemQuery;
+  const data = await itemService.fetchItems(query);
 
-  res.status(200).json({ count: data.length, data: data });
+  res.status(200).json(data);
 };
 
 export const getItemById: RequestHandler = async (req, res) => {

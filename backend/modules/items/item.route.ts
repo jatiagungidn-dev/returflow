@@ -6,13 +6,17 @@ import {
   getItems,
   updateItem,
 } from "./item.controller.js";
-import { createItemSchema, updateItemSchema } from "./item.schema.js";
+import {
+  createItemSchema,
+  getItemQuerySchema,
+  updateItemSchema,
+} from "./item.schema.js";
 import { validate } from "../../middlewares/validate.js";
 import z from "zod";
 
 const router = Router();
 
-router.get("/", getItems);
+router.get("/", validate({ query: getItemQuerySchema }), getItems);
 
 router.get(
   "/:id",

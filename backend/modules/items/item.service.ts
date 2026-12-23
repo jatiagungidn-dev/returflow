@@ -1,11 +1,30 @@
 import { DatabaseError } from "pg";
 import { AppError, NotFoundError } from "../../errors/customErrors.js";
 import { itemRepository } from "./item.repository.js";
-import type { CreateItemInput, UpdateItemInput } from "./item.schema.js";
+import type {
+  CreateItemInput,
+  GetItemQuery,
+  UpdateItemInput,
+} from "./item.schema.js";
 
 export const itemService = {
-  async fetchItems() {
-    return await itemRepository.getAllItems();
+  async fetchItems(query: GetItemQuery) {
+    const { rows, total } = await itemRepository.getAllItems(
+      query.page,
+      query.limit,
+    );
+
+    const totalPages = Math.ceil(total / query.limit);
+
+    return {
+      data: rows,
+      pagination: {
+        page: query.page,
+        limit: query.limit,
+        total,
+        total_pages: totalPages,
+      },
+    };
   },
 
   async fetchItemById(id: string) {

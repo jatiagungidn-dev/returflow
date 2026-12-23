@@ -22,3 +22,9 @@ export class BadRequestError extends AppError {
     super(message, 400, details);
   }
 }
+
+export class ConflictError extends AppError {
+  constructor(message = "Conflict", details?: unknown) {
+    super(message, 409, details);
+  }
+}

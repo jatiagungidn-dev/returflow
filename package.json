@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "concurrently -k \"npm run dev:api\" \"npm run dev:web\"",
     "dev:web": "npx serve frontend -l 5173",
-    "dev:api": "tsx watch src/server.ts",
+    "dev:api": "tsx watch backend/server.ts",
     "migrate": "tsx database/migrate.ts",
     "migrate:test": "cross-env NODE_ENV=test tsx database/migrate.ts",
     "typecheck": "tsc --noEmit",

@@ -1,8 +1,8 @@
 import z from "zod";
 
 export const baseReturnItemSchema = z.object({
-  item_id: z.string().uuid(),
-  return_document_id: z.string().uuid(),
+  item_id: z.uuid(),
+  return_document_id: z.uuid(),
   expected_qty: z.number().int().positive(),
   good_qty: z.number().int().nonnegative().nullish(),
   damaged_qty: z.number().int().nonnegative().nullish(),

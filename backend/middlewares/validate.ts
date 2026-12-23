@@ -5,6 +5,7 @@ import { BadRequestError } from "../errors/customErrors.js";
 type ValidationRequest = {
   params?: ZodType<Record<string, unknown>>;
   body?: ZodType;
+  query?: ZodType<Record<string, unknown>>;
 };
 
 export const validate =
@@ -16,7 +17,10 @@ export const validate =
       const parsed = schema.params.safeParse(req.params);
 
       if (!parsed.success) {
-        throw new BadRequestError("Invalid request params");
+        throw new BadRequestError(
+          "Invalid request params",
+          parsed.error.flatten(),
+        );
       }
 
       req.validated.params = parsed.data;
@@ -33,7 +37,19 @@ export const validate =
       }
 
       req.validated.body = parsed.data;
-      req.body = parsed.data;
+    }
+
+    if (schema.query) {
+      const parsed = schema.query.safeParse(req.query);
+
+      if (!parsed.success) {
+        throw new BadRequestError(
+          "Invalid request query",
+          parsed.error.flatten(),
+        );
+      }
+
+      req.validated.query = parsed.data;
     }
 
     next();

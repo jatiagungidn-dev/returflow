@@ -16,7 +16,7 @@ router.get("/", getItems);
 
 router.get(
   "/:id",
-  validate({ params: z.object({ id: z.string().uuid() }) }),
+  validate({ params: z.object({ id: z.uuid() }) }),
   getItemById,
 );
 
@@ -25,7 +25,7 @@ router.post("/", validate({ body: createItemSchema }), createItem);
 router.patch(
   "/:id",
   validate({
-    params: z.object({ id: z.string().uuid() }),
+    params: z.object({ id: z.uuid() }),
     body: updateItemSchema,
   }),
   updateItem,
@@ -33,7 +33,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  validate({ params: z.object({ id: z.string().uuid() }) }),
+  validate({ params: z.object({ id: z.uuid() }) }),
   deleteItem,
 );
 

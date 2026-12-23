@@ -1,4 +1,4 @@
-import { pool } from "../src/config/db.js";
+import { pool } from "../backend/config/db.js";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

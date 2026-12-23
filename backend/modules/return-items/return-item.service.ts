@@ -1,10 +1,17 @@
 import { DatabaseError } from "pg";
 import { returnItemRepository } from "./return-item.repository.js";
 import type {
+  CreateReturnDocumentBulkItemInput,
   CreateReturnItemInput,
   UpdateReturnItemInput,
 } from "./return-item.schema.js";
-import { AppError, NotFoundError } from "../../errors/customErrors.js";
+import {
+  AppError,
+  ConflictError,
+  NotFoundError,
+} from "../../errors/customErrors.js";
+import type { CreateReturnDocumentInput } from "../return-documents/return-document.schema.js";
+import { pool } from "../../config/db.js";
 
 export const returnItemService = {
   async getAllReturnItems() {
@@ -47,6 +54,41 @@ export const returnItemService = {
       }
 
       throw err;
+    }
+  },
+
+  async createReturnItemsBulk(
+    document: CreateReturnDocumentInput,
+    items: CreateReturnDocumentBulkItemInput[],
+  ) {
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      const returnDocument =
+        await returnItemRepository.createReturnDocumentBulk(client, document);
+
+      const insertedItems = [];
+
+      for (const item of items) {
+        const result = await returnItemRepository.createReturnItemsBulk(
+          client,
+          returnDocument.id,
+          item,
+        );
+
+        insertedItems.push(result);
+      }
+
+      await client.query("COMMIT");
+
+      return { document: returnDocument, items: insertedItems };
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
     }
   },
 

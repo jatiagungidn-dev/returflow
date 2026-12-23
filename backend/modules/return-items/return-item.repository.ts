@@ -1,5 +1,8 @@
+import type { PoolClient } from "pg";
 import { pool } from "../../config/db.js";
+import type { CreateReturnDocumentInput } from "../return-documents/return-document.schema.js";
 import type {
+  CreateReturnDocumentBulkItemInput,
   CreateReturnItemInput,
   UpdateReturnItemInput,
 } from "./return-item.schema.js";
@@ -106,6 +109,84 @@ export const returnItemRepository = {
       [
         input.item_id,
         input.return_document_id,
+        input.expected_qty,
+        input.good_qty ?? null,
+        input.damaged_qty ?? null,
+      ],
+    );
+
+    return result.rows[0];
+  },
+
+  async createReturnDocumentBulk(
+    client: PoolClient,
+    input: CreateReturnDocumentInput,
+  ) {
+    const result = await client.query(
+      `
+      INSERT INTO return_documents (
+        document_number,
+        returned_from,
+        received_date,
+        notes,
+        status
+      ) VALUES (
+        $1, $2, $3, $4, $5
+      ) RETURNING
+          id,
+          document_number,
+          returned_from,
+          received_date::text AS received_date,
+          notes,
+          status,
+          created_at,
+          updated_at
+    `,
+      [
+        input.document_number,
+        input.returned_from,
+        input.received_date,
+        input.notes ?? null,
+        input.status,
+      ],
+    );
+
+    return result.rows[0];
+  },
+
+  async createReturnItemsBulk(
+    client: PoolClient,
+    returnDocumentId: string,
+    input: CreateReturnDocumentBulkItemInput,
+  ) {
+    const result = await client.query(
+      `
+      INSERT INTO return_items (
+        item_id,
+        return_document_id,
+        expected_qty,
+        good_qty,
+        damaged_qty
+      ) VALUES (
+          $1,
+          $2,
+          $3,
+          $4,
+          $5
+      ) RETURNING
+          id,
+          item_id,
+          return_document_id,
+          expected_qty,
+          good_qty,
+          damaged_qty,
+          COALESCE(good_qty, 0) + COALESCE(damaged_qty, 0) AS total_qty,
+          created_at,
+          updated_at
+    `,
+      [
+        input.item_id,
+        returnDocumentId,
         input.expected_qty,
         input.good_qty ?? null,
         input.damaged_qty ?? null,

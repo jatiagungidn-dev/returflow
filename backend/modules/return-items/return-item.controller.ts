@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { returnItemService } from "./return-item.service.js";
 import type {
+  CreateReturnBulkInput,
   CreateReturnItemInput,
   UpdateReturnItemInput,
 } from "./return-item.schema.js";
@@ -28,6 +29,14 @@ export const getReturnItemByReturnDocument: RequestHandler = async (
   const result = await returnItemService.getReturnItemByReturnDocument(id);
 
   res.status(200).json({ data: result });
+};
+
+export const createReturnItemsBulk: RequestHandler = async (req, res) => {
+  const { document, items } = req.validated?.body as CreateReturnBulkInput;
+
+  const result = await returnItemService.createReturnItemsBulk(document, items);
+
+  res.status(201).json({ data: result });
 };
 
 export const createReturnItem: RequestHandler = async (req, res) => {

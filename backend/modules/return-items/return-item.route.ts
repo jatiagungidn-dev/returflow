@@ -2,11 +2,13 @@ import { Router } from "express";
 import z from "zod";
 import { validate } from "../../middlewares/validate.js";
 import {
+  createReturnBulkSchema,
   createReturnItemSchema,
   updateReturnItemSchema,
 } from "./return-item.schema.js";
 import {
   createReturnItem,
+  createReturnItemsBulk,
   deleteReturnItemById,
   getAllReturnItems,
   getReturnItemById,
@@ -31,6 +33,12 @@ router.get(
 );
 
 router.post("/", validate({ body: createReturnItemSchema }), createReturnItem);
+
+router.post(
+  "/",
+  validate({ body: createReturnBulkSchema }),
+  createReturnItemsBulk,
+);
 
 router.patch(
   "/:id",

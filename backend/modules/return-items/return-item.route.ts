@@ -35,7 +35,7 @@ router.get(
 router.post("/", validate({ body: createReturnItemSchema }), createReturnItem);
 
 router.post(
-  "/",
+  "/bulk",
   validate({ body: createReturnBulkSchema }),
   createReturnItemsBulk,
 );

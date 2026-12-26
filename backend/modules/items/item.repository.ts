@@ -8,7 +8,7 @@ export const itemRepository = {
     const [itemResult, countResult] = await Promise.all([
       pool.query(
         `
-        SELECT id, sku, name, brand, model, variant, created_at, updated_at
+        SELECT id, sku, name, brand, model, variant, unit_qty, stock, created_at, updated_at
         FROM items
         ORDER BY created_at DESC
         LIMIT $1 OFFSET $2

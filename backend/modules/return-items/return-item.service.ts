@@ -32,10 +32,6 @@ export const returnItemService = {
     const result =
       await returnItemRepository.getReturnItemByReturnDocumentId(id);
 
-    if (!result) {
-      throw new NotFoundError("Return document not found");
-    }
-
     return result;
   },
 

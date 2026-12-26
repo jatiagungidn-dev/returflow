@@ -128,7 +128,7 @@ describe("GET /return-items/return-documents/:id", () => {
     );
 
     expect(response.statusCode).toBe(200);
-    expect(response.body.data.return_document_id).toBe(returnDocumentId);
+    expect(response.body.data[0].return_document_id).toBe(returnDocumentId);
   });
 
   it("should return 404 return document not found", async () => {
